@@ -2,7 +2,7 @@ pipeline {
     agent any
 
     environment {
-        EC2_HOST = "ubuntu@"54.167.192.217"
+        EC2_HOST = "ubuntu@54.167.192.217"
     }
 
     stages {
@@ -37,7 +37,7 @@ pipeline {
                             docker compose up -d --build
                         '
                         sleep 3
-                        curl -f http://<YOUR_EC2_PUBLIC_IP>/health
+                        curl -f http://54.167.192.217/health
                     '''
                 }
             }
