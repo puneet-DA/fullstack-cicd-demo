@@ -1,6 +1,10 @@
 pipeline {
     agent any
 
+    environment {
+        EC2_HOST = "ubuntu@"54.167.192.217"
+    }
+
     stages {
         stage('Checkout') {
             steps {
@@ -16,7 +20,6 @@ pipeline {
 
         stage('Run Unit Tests') {
             steps {
-                // If pytest returns non-zero, Jenkins stops here and skips Deploy
                 sh 'docker run --rm app-test:${BUILD_NUMBER} pytest -v'
             }
         }
@@ -26,8 +29,17 @@ pipeline {
                 branch 'main'
             }
             steps {
-                sh 'docker compose up -d --build'
-                sh 'sleep 3 && curl -f http://localhost/health'
+                sshagent(credentials: ['ec2-deploy-ssh']) {
+                    sh '''
+                        ssh -o StrictHostKeyChecking=no ${EC2_HOST} '
+                            cd ~/fullstack-cicd-demo &&
+                            git pull origin main &&
+                            docker compose up -d --build
+                        '
+                        sleep 3
+                        curl -f http://<YOUR_EC2_PUBLIC_IP>/health
+                    '''
+                }
             }
         }
     }
